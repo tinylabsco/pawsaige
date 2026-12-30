@@ -51,6 +51,8 @@ def page(key, body, title=None, description=DESCRIPTION, image=""):
     title = title or ("PawSaige: Pet Health & Travel" if key == "index" else "%s · PawSaige" % PAGES[key][1])
     url = CONFIG["SITE_URL"] + ("" if key == "index" else key + ".html")
     social = '<meta property="og:image" content="%s%s">\n' % (CONFIG["SITE_URL"], image) if image else ""
+    if key == "index":
+        social += '<meta name="google-site-verification" content="%s">\n' % CONFIG["GOOGLE_VERIFICATION"]
     html = """<!DOCTYPE html>
 <html lang="en">
 <head>
