@@ -85,6 +85,10 @@ def page(key, body, title=None, description=DESCRIPTION, image=""):
 
 UPDATED = '<p class="updated">Effective %s</p>' % CONFIG["EFFECTIVE"]
 
+def guide_links(skip=None):
+    return "\n".join('  <a href="%s.html"><strong>%s</strong><span>%s</span></a>' % (k, g[2], g[3]) for k, g in GUIDES.items() if k != skip)
+
+
 INDEX = """
 <div class="hero">
   <img src="assets/logo.png" alt="">
@@ -106,7 +110,7 @@ INDEX = """
   <a href="terms.html"><strong>Terms of Use</strong><span>License, subscriptions and limits.</span></a>
   <a href="support.html"><strong>Support</strong><span>Questions, restoring purchases, iCloud.</span></a>
 </div>
-""" % "\n".join('  <a href="%s.html"><strong>%s</strong><span>%s</span></a>' % (k, g[2], g[3]) for k, g in GUIDES.items()) + NOTICE
+""" % guide_links() + NOTICE
 
 PRIVACY = "<h1>Privacy Policy</h1>\n" + UPDATED + """
 <div class="card"><strong>In short:</strong> PawSaige does not collect, sell or share your personal data. There is no account, no analytics, no advertising and no tracking. What you enter stays on your iPhone and, if you use iCloud, in your own private iCloud storage, which we cannot see. The only personal information we ever receive is an email you choose to send us.</div>
@@ -314,9 +318,10 @@ SUPPORT = """
 for key, body in (("index", INDEX), ("privacy", PRIVACY), ("terms", TERMS), ("support", SUPPORT)):
     with open(os.path.join(HERE, key + ".html"), "w") as f:
         f.write(page(key, body))
-for key, (title, description, _, _, body) in GUIDES.items():
+for key, (title, description, _, _, body, picture) in GUIDES.items():
+    more = '<h2>More guides</h2>\n<div class="links">\n%s\n</div>\n' % guide_links(skip=key)
     with open(os.path.join(HERE, key + ".html"), "w") as f:
-        f.write(page(key, body + NOTICE, title, description, "assets/guide-france.jpg"))
+        f.write(page(key, body + more + NOTICE, title, description, "assets/" + picture))
 with open(os.path.join(HERE, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for key in list(PAGES) + list(GUIDES):
