@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the PawSaige legal and support pages from the texts below.
+"""Builds the PawSaige website: legal and support pages from the texts below, country guides from guides.py.
 
 Fill in SUPPORT_EMAIL in site.json, then run: python3 build.py
 """
@@ -7,8 +7,11 @@ import json
 import html
 import os
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from guides import GUIDES
 CONFIG = json.load(open(os.path.join(HERE, "site.json")))
 
 PAGES = {
@@ -41,16 +44,26 @@ FOOTER = """<footer class="site"><div class="inner">
 </div></footer>"""
 
 
-def page(key, body):
-    title = "PawSaige: Pet Health & Travel" if key == "index" else "%s · PawSaige" % PAGES[key][1]
+DESCRIPTION = "PawSaige plans pet travel from the US and Canada: every step and deadline, from official sources, plus your pet's health records."
+
+
+def page(key, body, title=None, description=DESCRIPTION, image=""):
+    title = title or ("PawSaige: Pet Health & Travel" if key == "index" else "%s · PawSaige" % PAGES[key][1])
+    url = CONFIG["SITE_URL"] + ("" if key == "index" else key + ".html")
+    social = '<meta property="og:image" content="%s%s">\n' % (CONFIG["SITE_URL"], image) if image else ""
     html = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
-<meta name="description" content="PawSaige plans pet travel from the US and Canada: every step and deadline, from official sources, plus your pet's health records.">
-<link rel="icon" href="assets/favicon.png">
+<meta name="description" content="%s">
+<meta name="apple-itunes-app" content="app-id=%s">
+<link rel="canonical" href="%s">
+<meta property="og:title" content="%s">
+<meta property="og:description" content="%s">
+<meta property="og:url" content="%s">
+%s<link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -62,8 +75,8 @@ def page(key, body):
 %s
 </body>
 </html>
-""" % (title, header(key), body.strip(), FOOTER)
-    for name in ("SUPPORT_EMAIL",):
+""" % (title, description, CONFIG["APP_ID"], url, title, description, url, social, header(key), body.strip(), FOOTER)
+    for name in ("SUPPORT_EMAIL", "APP_STORE_URL"):
         html = html.replace(name, CONFIG[name])
     return html
 
@@ -80,12 +93,18 @@ INDEX = """
 </div>
 <p>PawSaige plans trips from the United States and Canada to the European Union, the United Kingdom, Mexico, Türkiye and back: microchip, rabies vaccination, waiting periods, health certificates, official endorsements and parasite treatments, each with a date, a reminder and a link to the official source.</p>
 <p>No account, no ads, no tracking. Your data stays on your iPhone and in your own iCloud.</p>
+<p><a href="APP_STORE_URL"><img class="badge" src="assets/app-store-badge.svg" alt="Download on the App Store"></a></p>
+<h2>Travel guides</h2>
+<div class="links">
+%s
+</div>
+<h2>About the app</h2>
 <div class="links">
   <a href="privacy.html"><strong>Privacy Policy</strong><span>We don't collect your data.</span></a>
   <a href="terms.html"><strong>Terms of Use</strong><span>License, subscriptions and limits.</span></a>
   <a href="support.html"><strong>Support</strong><span>Questions, restoring purchases, iCloud.</span></a>
 </div>
-""" + NOTICE
+""" % "\n".join('  <a href="%s.html"><strong>%s</strong><span>%s</span></a>' % (k, g[2], g[3]) for k, g in GUIDES.items()) + NOTICE
 
 PRIVACY = "<h1>Privacy Policy</h1>\n" + UPDATED + """
 <div class="card"><strong>In short:</strong> PawSaige does not collect, sell or share your personal data. There is no account, no analytics, no advertising and no tracking. What you enter stays on your iPhone and, if you use iCloud, in your own private iCloud storage, which we cannot see. The only personal information we ever receive is an email you choose to send us.</div>
@@ -293,6 +312,14 @@ SUPPORT = """
 for key, body in (("index", INDEX), ("privacy", PRIVACY), ("terms", TERMS), ("support", SUPPORT)):
     with open(os.path.join(HERE, key + ".html"), "w") as f:
         f.write(page(key, body))
+for key, (title, description, _, _, body) in GUIDES.items():
+    with open(os.path.join(HERE, key + ".html"), "w") as f:
+        f.write(page(key, body + NOTICE, title, description, "assets/guide-france.jpg"))
+with open(os.path.join(HERE, "sitemap.xml"), "w") as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for key in list(PAGES) + list(GUIDES):
+        f.write("  <url><loc>%s%s</loc></url>\n" % (CONFIG["SITE_URL"], "" if key == "index" else key + ".html"))
+    f.write("</urlset>\n")
 
 
 # The same texts for the app, which shows them on its own pages: headings, paragraphs (Markdown

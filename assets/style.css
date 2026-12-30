@@ -49,3 +49,30 @@ footer.site .inner span { margin-right: auto; }
   header.site nav { gap: 12px; } header.site img.word { display: none; }
   h1 { font-size: 28px; } .hero img { width: 80px; height: 80px; }
 }
+
+/* App Store badge and country guides */
+img.badge { height: 48px; display: block; }
+.crumbs { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+.guide-hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 26px; align-items: center; }
+.guide-hero img { width: 100%; height: auto; -webkit-mask-image: radial-gradient(ellipse closest-side, #000 84%, transparent 100%); mask-image: radial-gradient(ellipse closest-side, #000 84%, transparent 100%); }
+.guide-hero .updated { margin: 14px 0 0; }
+.steps { list-style: none; margin: 14px 0; padding: 0; }
+.steps li { display: flex; gap: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin: 0 0 12px; }
+.steps li > div { min-width: 0; }
+.steps .num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--forest); color: #fff; font-weight: 700; display: grid; place-items: center; }
+.steps h3 { margin: 4px 0 0; font-size: 19px; }
+.steps p { margin: 6px 0 0; }
+.steps .when { color: var(--clay-text); font-weight: 600; margin-top: 2px; }
+.src, .small { font-size: 14px; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: 14px; }
+.card.app { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; padding: 26px; margin: 34px 0; }
+.card.app h2 { margin-top: 0; }
+.iphone { position: relative; padding: 5px; border-radius: 34px; background: #0a0a0a; box-shadow: 0 0 0 2px #9a968f, 0 14px 30px rgba(47,74,58,.22); }
+.iphone img { display: block; width: 100%; height: auto; border-radius: 29px; }
+.iphone::after { content: ""; position: absolute; top: 10px; left: 50%; width: 30%; height: 17px; margin-left: -15%; border-radius: 10px; background: #000; }
+@media (max-width: 560px) {
+  .guide-hero { grid-template-columns: 1fr; gap: 10px; } .guide-hero img { max-width: 270px; margin: 0 auto; }
+  .card.app { grid-template-columns: 1fr; } .card.app .iphone { width: 190px; margin: 0 auto; }
+}
